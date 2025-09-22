@@ -1,0 +1,14 @@
+G:\C\Hry\source\Hry\Hry\bin\Debug\net8.0\Hry.exe
+G:\C\Hry\source\Hry\Hry\bin\Debug\net8.0\Hry.deps.json
+G:\C\Hry\source\Hry\Hry\bin\Debug\net8.0\Hry.runtimeconfig.json
+G:\C\Hry\source\Hry\Hry\bin\Debug\net8.0\Hry.dll
+G:\C\Hry\source\Hry\Hry\bin\Debug\net8.0\Hry.pdb
+G:\C\Hry\source\Hry\Hry\obj\Debug\net8.0\Hry.GeneratedMSBuildEditorConfig.editorconfig
+G:\C\Hry\source\Hry\Hry\obj\Debug\net8.0\Hry.AssemblyInfoInputs.cache
+G:\C\Hry\source\Hry\Hry\obj\Debug\net8.0\Hry.AssemblyInfo.cs
+G:\C\Hry\source\Hry\Hry\obj\Debug\net8.0\Hry.csproj.CoreCompileInputs.cache
+G:\C\Hry\source\Hry\Hry\obj\Debug\net8.0\Hry.dll
+G:\C\Hry\source\Hry\Hry\obj\Debug\net8.0\refint\Hry.dll
+G:\C\Hry\source\Hry\Hry\obj\Debug\net8.0\Hry.pdb
+G:\C\Hry\source\Hry\Hry\obj\Debug\net8.0\Hry.genruntimeconfig.cache
+G:\C\Hry\source\Hry\Hry\obj\Debug\net8.0\ref\Hry.dll
