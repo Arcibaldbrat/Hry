@@ -426,3 +426,39 @@ FodyWeavers.xsd
 *.msix
 *.msm
 *.msp
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Build folders
+[Bb]in/
+[Oo]bj/
+bin/
+obj/
+
+# Rider / IntelliJ
+.idea/
+
+# VSCode
+.vscode/
+
+# NuGet / packages
+*.nupkg
+packages/
+
+# Logs
+*.log
+
+# Publish / output
+publish/
+
+# Node / front-end (pokud máš)
+node_modules/
+
+# Temporary
+*.tmp
+	
