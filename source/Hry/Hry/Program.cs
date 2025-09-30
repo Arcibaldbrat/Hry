@@ -8,7 +8,7 @@ class Program
 
     static void Main()
     {
-        Console.OutputEncoding = System.Text.Encoding.UTF8; // podpora pro háčky a čárky
+        Console.OutputEncoding = System.Text.Encoding.UTF8; // háčky, čárky
 
         while (true)
         {
@@ -182,12 +182,14 @@ class Program
     // ---------------- HANGMAN ----------------
     static void Hangman()
     {
-        string[] words = { "programovani", "csharp", "pocitac", "herni", "hangman" };
+        string[] words = { "programovani", "csharp", "pocitac", "herni", "hangman", "algoritmus", "knihovna" };
         string word = words[rnd.Next(words.Length)];
+
         HashSet<char> guessed = new HashSet<char>();
+        HashSet<char> wrongGuesses = new HashSet<char>();
         int lives = 6;
 
-        while (lives > 0)
+        while (true)
         {
             Console.Clear();
             Console.ForegroundColor = ConsoleColor.Yellow;
@@ -198,15 +200,12 @@ class Program
 
             string display = string.Join(" ", word.Select(c => guessed.Contains(c) ? c : '_'));
             Console.WriteLine("\nSlovo: " + display);
-            Console.WriteLine($"Životy: {lives}");
-            Console.Write("Zadej písmeno: ");
-            char guess = Console.ReadKey().KeyChar;
-            Console.WriteLine();
 
-            if (word.Contains(guess))
-                guessed.Add(guess);
-            else
-                lives--;
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.WriteLine("Špatné pokusy: " + (wrongGuesses.Count == 0 ? "-" : string.Join(", ", wrongGuesses)));
+            Console.ResetColor();
+
+            Console.WriteLine($"Životy: {lives}");
 
             if (word.All(c => guessed.Contains(c)))
             {
@@ -216,18 +215,41 @@ class Program
                 Console.ReadKey();
                 return;
             }
-        }
 
-        Console.ForegroundColor = ConsoleColor.Red;
-        Console.WriteLine($"\n😢 Konec hry! Slovo bylo: {word}");
-        Console.ResetColor();
-        Console.ReadKey();
+            if (lives <= 0)
+            {
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine($"\n😢 Prohrál jsi! Slovo bylo: {word}");
+                Console.ResetColor();
+                Console.ReadKey();
+                return;
+            }
+
+            Console.Write("\nZadej písmeno: ");
+            string input = Console.ReadLine()?.ToLower() ?? "";
+
+            if (string.IsNullOrWhiteSpace(input) || input.Length != 1 || !char.IsLetter(input[0]))
+                continue;
+
+            char guess = input[0];
+
+            if (guessed.Contains(guess) || wrongGuesses.Contains(guess))
+                continue;
+
+            if (word.Contains(guess))
+                guessed.Add(guess);
+            else
+            {
+                wrongGuesses.Add(guess);
+                lives--;
+            }
+        }
     }
 
     static void DrawHangman(int lives)
     {
         string[] stages = {
-            @"
+@"
   +---+
   |   |
   O   |
@@ -235,7 +257,7 @@ class Program
  / \  |
       |
 =========",
-            @"
+@"
   +---+
   |   |
   O   |
@@ -243,7 +265,7 @@ class Program
  /    |
       |
 =========",
-            @"
+@"
   +---+
   |   |
   O   |
@@ -251,7 +273,7 @@ class Program
       |
       |
 =========",
-            @"
+@"
   +---+
   |   |
   O   |
@@ -259,7 +281,7 @@ class Program
       |
       |
 =========",
-            @"
+@"
   +---+
   |   |
   O   |
@@ -267,7 +289,7 @@ class Program
       |
       |
 =========",
-            @"
+@"
   +---+
   |   |
   O   |
@@ -275,7 +297,7 @@ class Program
       |
       |
 =========",
-            @"
+@"
   +---+
   |   |
       |
