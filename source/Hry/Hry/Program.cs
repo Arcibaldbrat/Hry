@@ -4,38 +4,39 @@ using System.Linq;
 
 class Program
 {
-    // Sdílený Random, aby se neopakovaly náhodné hodnoty při rychlém volání
     static Random rnd = new Random();
 
     static void Main()
     {
+        Console.OutputEncoding = System.Text.Encoding.UTF8; // podpora pro háčky a čárky
+
         while (true)
         {
             Console.Clear();
-            Console.WriteLine("=== Herní menu ===");
-            Console.WriteLine("1. Piškvorky (3x3)");
-            Console.WriteLine("2. Kámen, nůžky, papír");
-            Console.WriteLine("3. Hangman");
-            Console.WriteLine("4. Konec");
-            Console.Write("Vyber hru (1-4): ");
+            Console.ForegroundColor = ConsoleColor.Cyan;
+            Console.WriteLine("═══════════════════════════════════");
+            Console.WriteLine("          🎮 HERNÍ MENU 🎮");
+            Console.WriteLine("═══════════════════════════════════");
+            Console.ResetColor();
+
+            Console.WriteLine("1️⃣  Piškvorky (3x3)");
+            Console.WriteLine("2️⃣  Kámen – Nůžky – Papír");
+            Console.WriteLine("3️⃣  Hangman");
+            Console.WriteLine("4️⃣  Konec");
+
+            Console.Write("\nVyber hru (1-4): ");
             string choice = Console.ReadLine()?.Trim();
 
             switch (choice)
             {
-                case "1":
-                    TicTacToe();
-                    break;
-                case "2":
-                    RockPaperScissors();
-                    break;
-                case "3":
-                    Hangman();
-                    break;
-                case "4":
-                    Console.WriteLine("Ahoj! Díky za hraní.");
-                    return;
+                case "1": TicTacToe(); break;
+                case "2": RockPaperScissors(); break;
+                case "3": Hangman(); break;
+                case "4": return;
                 default:
-                    Console.WriteLine("Neplatná volba. Stiskni libovolnou klávesu a zkus to znovu.");
+                    Console.ForegroundColor = ConsoleColor.Red;
+                    Console.WriteLine("⚠ Neplatná volba!");
+                    Console.ResetColor();
                     Console.ReadKey();
                     break;
             }
@@ -56,89 +57,87 @@ class Program
         while (true)
         {
             Console.Clear();
+            Console.ForegroundColor = ConsoleColor.Yellow;
+            Console.WriteLine("=== PIŠKVORKY ===\n");
+            Console.ResetColor();
+
             PrintBoard(board);
 
-            Console.WriteLine($"Hráč {currentPlayer}, zadej řádek a sloupec (0-2, oddělené mezerou): ");
-            string line = Console.ReadLine();
-            if (string.IsNullOrWhiteSpace(line))
-                continue;
+            Console.WriteLine($"\n👉 Hráč {currentPlayer}, zadej řádek a sloupec (0-2): ");
+            string[] input = (Console.ReadLine() ?? "").Split();
+            if (input.Length != 2) continue;
 
-            string[] input = line.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
-            if (input.Length != 2)
+            if (int.TryParse(input[0], out int r) && int.TryParse(input[1], out int c))
             {
-                Console.WriteLine("Neplatný vstup. Zadej dvě čísla oddělená mezerou (např. 0 2).");
-                Console.ReadKey();
-                continue;
-            }
+                if (r >= 0 && r < 3 && c >= 0 && c < 3 && board[r, c] == ' ')
+                {
+                    board[r, c] = currentPlayer;
+                    moves++;
 
-            if (!int.TryParse(input[0], out int r) || !int.TryParse(input[1], out int c))
-            {
-                Console.WriteLine("Řádek a sloupec musí být čísla (0-2).");
-                Console.ReadKey();
-                continue;
-            }
+                    if (CheckWin(board, currentPlayer))
+                    {
+                        Console.Clear();
+                        PrintBoard(board);
+                        Console.ForegroundColor = ConsoleColor.Green;
+                        Console.WriteLine($"\n🎉 Hráč {currentPlayer} vyhrál!");
+                        Console.ResetColor();
+                        Console.ReadKey();
+                        return;
+                    }
+                    else if (moves == 9)
+                    {
+                        Console.Clear();
+                        PrintBoard(board);
+                        Console.ForegroundColor = ConsoleColor.Magenta;
+                        Console.WriteLine("\n🤝 Remíza!");
+                        Console.ResetColor();
+                        Console.ReadKey();
+                        return;
+                    }
 
-            if (r < 0 || r > 2 || c < 0 || c > 2)
-            {
-                Console.WriteLine("Indexy jsou mimo rozsah (0-2).");
-                Console.ReadKey();
-                continue;
+                    currentPlayer = (currentPlayer == 'X') ? 'O' : 'X';
+                }
             }
-
-            if (board[r, c] != ' ')
-            {
-                Console.WriteLine("Pole je již obsazené. Zkus jinou pozici.");
-                Console.ReadKey();
-                continue;
-            }
-
-            board[r, c] = currentPlayer;
-            moves++;
-
-            if (CheckWin(board, currentPlayer))
-            {
-                Console.Clear();
-                PrintBoard(board);
-                Console.WriteLine($"Hráč {currentPlayer} vyhrál!");
-                Console.WriteLine("Stiskni libovolnou klávesu pro návrat do menu.");
-                Console.ReadKey();
-                return;
-            }
-            else if (moves == 9)
-            {
-                Console.Clear();
-                PrintBoard(board);
-                Console.WriteLine("Remíza!");
-                Console.WriteLine("Stiskni libovolnou klávesu pro návrat do menu.");
-                Console.ReadKey();
-                return;
-            }
-
-            currentPlayer = (currentPlayer == 'X') ? 'O' : 'X';
         }
     }
 
     static void PrintBoard(char[,] b)
     {
-        Console.WriteLine();
+        Console.ForegroundColor = ConsoleColor.Cyan;
+        Console.WriteLine("   0   1   2");
+        Console.ResetColor();
+
         for (int i = 0; i < 3; i++)
         {
-            Console.WriteLine($" {b[i, 0]} | {b[i, 1]} | {b[i, 2]} ");
-            if (i < 2) Console.WriteLine("---+---+---");
+            Console.ForegroundColor = ConsoleColor.Cyan;
+            Console.Write(i + " ");
+            Console.ResetColor();
+
+            for (int j = 0; j < 3; j++)
+            {
+                if (b[i, j] == 'X') Console.ForegroundColor = ConsoleColor.Green;
+                else if (b[i, j] == 'O') Console.ForegroundColor = ConsoleColor.Red;
+
+                Console.Write(" " + b[i, j] + " ");
+                Console.ResetColor();
+
+                if (j < 2) Console.Write("|");
+            }
+            Console.WriteLine();
+            if (i < 2) Console.WriteLine("  ---+---+---");
         }
-        Console.WriteLine();
     }
 
     static bool CheckWin(char[,] b, char p)
     {
         for (int i = 0; i < 3; i++)
-        {
-            if (b[i, 0] == p && b[i, 1] == p && b[i, 2] == p) return true; // řádky
-            if (b[0, i] == p && b[1, i] == p && b[2, i] == p) return true; // sloupce
-        }
+            if ((b[i, 0] == p && b[i, 1] == p && b[i, 2] == p) ||
+                (b[0, i] == p && b[1, i] == p && b[2, i] == p))
+                return true;
 
-        if (b[0, 0] == p && b[1, 1] == p && b[2, 2] == p) return true; // diagonála
-        if (b[0, 2] == p && b[1, 1] == p && b[2, 0] == p) return true; // druhá diagonála
+        if ((b[0, 0] == p && b[1, 1] == p && b[2, 2] == p) ||
+            (b[0, 2] == p && b[1, 1] == p && b[2, 0] == p))
+            return true;
 
         return false;
     }
@@ -149,125 +148,143 @@ class Program
         string[] options = { "kámen", "nůžky", "papír" };
 
         Console.Clear();
-        Console.Write("Zadej svůj tah (kámen/nůžky/papír): ");
-        string playerRaw = Console.ReadLine()?.Trim().ToLower() ?? "";
+        Console.ForegroundColor = ConsoleColor.Yellow;
+        Console.WriteLine("=== KÁMEN – NŮŽKY – PAPÍR ===\n");
+        Console.ResetColor();
 
-        // akceptuj krátké tvary také: k, n, p
-        string player = playerRaw switch
-        {
-            "k" => "kámen",
-            "n" => "nůžky",
-            "p" => "papír",
-            _ => playerRaw
-        };
+        Console.Write("Zadej svůj tah (kámen/nůžky/papír): ");
+        string player = Console.ReadLine()?.ToLower();
 
         if (!options.Contains(player))
         {
-            Console.WriteLine("Neplatný tah. Použij 'kámen', 'nůžky' nebo 'papír' (nebo zkratky k/n/p).");
-            Console.WriteLine("Stiskni libovolnou klávesu pro návrat do menu.");
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.WriteLine("⚠ Neplatný tah!");
+            Console.ResetColor();
             Console.ReadKey();
             return;
         }
 
         string computer = options[rnd.Next(options.Length)];
-        Console.WriteLine($"Počítač hraje: {computer}");
+        Console.WriteLine($"💻 Počítač hraje: {computer}");
 
         if (player == computer)
-            Console.WriteLine("Remíza!");
+            Console.WriteLine("🤝 Remíza!");
         else if ((player == "kámen" && computer == "nůžky") ||
                  (player == "nůžky" && computer == "papír") ||
                  (player == "papír" && computer == "kámen"))
-            Console.WriteLine("Vyhrál jsi!");
+            Console.WriteLine("🎉 Vyhrál jsi!");
         else
-            Console.WriteLine("Prohrál jsi!");
+            Console.WriteLine("😢 Prohrál jsi!");
 
-        Console.WriteLine("Stiskni libovolnou klávesu pro návrat do menu.");
         Console.ReadKey();
     }
 
     // ---------------- HANGMAN ----------------
     static void Hangman()
     {
-        string[] words = { "programovani", "csharp", "pocitac", "herni", "hangman", "algoritmus", "knihovna" };
+        string[] words = { "programovani", "csharp", "pocitac", "herni", "hangman" };
         string word = words[rnd.Next(words.Length)];
         HashSet<char> guessed = new HashSet<char>();
         int lives = 6;
 
-        while (true)
+        while (lives > 0)
         {
             Console.Clear();
+            Console.ForegroundColor = ConsoleColor.Yellow;
+            Console.WriteLine("=== HANGMAN ===\n");
+            Console.ResetColor();
 
-            // Sestav výpis slova podle uhodnutých písmen
-            string display = string.Join(" ", word.Select(ch => guessed.Contains(ch) ? ch.ToString() : "_"));
-            Console.WriteLine("Hangman");
-            Console.WriteLine("Slovo: " + display);
+            DrawHangman(lives);
+
+            string display = string.Join(" ", word.Select(c => guessed.Contains(c) ? c : '_'));
+            Console.WriteLine("\nSlovo: " + display);
             Console.WriteLine($"Životy: {lives}");
-            Console.WriteLine("Tipnutá písmena: " + (guessed.Count == 0 ? "-" : string.Join(", ", guessed)));
-            Console.Write("Zadej písmeno (nebo napiš '!' pro ukončení): ");
-            string input = Console.ReadLine()?.Trim().ToLower() ?? "";
+            Console.Write("Zadej písmeno: ");
+            char guess = Console.ReadKey().KeyChar;
+            Console.WriteLine();
 
-            if (string.IsNullOrEmpty(input))
-                continue;
-
-            if (input == "!")
-            {
-                Console.WriteLine($"Ukončeno. Slovo bylo: {word}");
-                Console.WriteLine("Stiskni libovolnou klávesu pro návrat do menu.");
-                Console.ReadKey();
-                return;
-            }
-
-            if (input.Length != 1 || !char.IsLetter(input[0]))
-            {
-                Console.WriteLine("Zadej prosím právě jedno písmeno (a-z).");
-                Console.ReadKey();
-                continue;
-            }
-
-            char guess = input[0];
-
-            if (guessed.Contains(guess))
-            {
-                Console.WriteLine("Toto písmeno jsi už tipnul. Zkus jiné.");
-                Console.ReadKey();
-                continue;
-            }
-
-            // Přidej do tipnutých písmen
-            guessed.Add(guess);
-
-            if (!word.Contains(guess))
-            {
-                lives--;
-                Console.WriteLine($"Špatně! Ztrácíš život. Zbylé životy: {lives}");
-            }
+            if (word.Contains(guess))
+                guessed.Add(guess);
             else
-            {
-                Console.WriteLine("Správně!");
-            }
+                lives--;
 
-            // Zkontroluj, zda jsou všechna písmena odhalena
-            bool allGuessed = word.All(ch => guessed.Contains(ch));
-            if (allGuessed)
+            if (word.All(c => guessed.Contains(c)))
             {
-                Console.WriteLine($"Gratuluji! Uhodl jsi slovo: {word}");
-                Console.WriteLine("Stiskni libovolnou klávesu pro návrat do menu.");
+                Console.ForegroundColor = ConsoleColor.Green;
+                Console.WriteLine($"\n🎉 Gratuluju, vyhrál jsi! Slovo bylo: {word}");
+                Console.ResetColor();
                 Console.ReadKey();
                 return;
             }
-
-            if (lives <= 0)
-            {
-                Console.WriteLine($"Prohrál jsi! Slovo bylo: {word}");
-                Console.WriteLine("Stiskni libovolnou klávesu pro návrat do menu.");
-                Console.ReadKey();
-                return;
-            }
-
-            // Malá pauza před dalším kolem
-            Console.WriteLine("Pokračuj dalším tahem...");
-            Console.ReadKey();
         }
+
+        Console.ForegroundColor = ConsoleColor.Red;
+        Console.WriteLine($"\n😢 Konec hry! Slovo bylo: {word}");
+        Console.ResetColor();
+        Console.ReadKey();
+    }
+
+    static void DrawHangman(int lives)
+    {
+        string[] stages = {
+            @"
+  +---+
+  |   |
+  O   |
+ /|\  |
+ / \  |
+      |
+=========",
+            @"
+  +---+
+  |   |
+  O   |
+ /|\  |
+ /    |
+      |
+=========",
+            @"
+  +---+
+  |   |
+  O   |
+ /|\  |
+      |
+      |
+=========",
+            @"
+  +---+
+  |   |
+  O   |
+ /|   |
+      |
+      |
+=========",
+            @"
+  +---+
+  |   |
+  O   |
+  |   |
+      |
+      |
+=========",
+            @"
+  +---+
+  |   |
+  O   |
+      |
+      |
+      |
+=========",
+            @"
+  +---+
+  |   |
+      |
+      |
+      |
+      |
+========="
+        };
+
+        Console.WriteLine(stages[6 - lives]);
     }
 }
-

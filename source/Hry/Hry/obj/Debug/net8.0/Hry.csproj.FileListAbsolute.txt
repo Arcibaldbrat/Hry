@@ -12,3 +12,4 @@ G:\C\Hry\source\Hry\Hry\obj\Debug\net8.0\refint\Hry.dll
 G:\C\Hry\source\Hry\Hry\obj\Debug\net8.0\Hry.pdb
 G:\C\Hry\source\Hry\Hry\obj\Debug\net8.0\Hry.genruntimeconfig.cache
 G:\C\Hry\source\Hry\Hry\obj\Debug\net8.0\ref\Hry.dll
+G:\C\Hry\source\Hry\Hry\obj\Debug\net8.0\Hry.sourcelink.json
